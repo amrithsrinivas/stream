@@ -1,0 +1,5 @@
+reflex[db]==0.9.5.post2
+stellar-sdk==14.1.0
+python-dotenv==1.2.2
+cryptography==48.0.1
+apscheduler==3.11.2

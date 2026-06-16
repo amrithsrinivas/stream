@@ -1,0 +1,10 @@
+*.py[cod]
+assets/external/
+__pycache__/
+.states
+*.db
+*.db-shm
+*.db-wal
+test_environment.json
+.env
+.web

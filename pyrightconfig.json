@@ -1,0 +1,6 @@
+{
+  "venvPath": ".",
+  "venv": ".venv",
+  "include": ["stream", "rxconfig.py"],
+  "pythonVersion": "3.14"
+}
