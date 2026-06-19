@@ -576,6 +576,7 @@ def field(
     ] = "text",
     default_value: str = "",
     disabled: bool = False,
+    step: str | None = None,
 ) -> rx.Component:
     return rx.vstack(
         rx.text(label, weight="medium", color_scheme="gray" if disabled else None),
@@ -586,6 +587,7 @@ def field(
             default_value=default_value,
             width="100%",
             disabled=disabled,
+            step=step,
         ),
         spacing="1",
         width="100%",
@@ -715,13 +717,20 @@ def create_form() -> rx.Component:
                         field("Reward asset issuer", "reward_asset_issuer", "G..."),
                     ),
                 ),
-                field("Reward amount", "reward_amount", "100", "number"),
+                field(
+                    "Reward amount",
+                    "reward_amount",
+                    "100.5",
+                    "number",
+                    step="any",
+                ),
                 field(
                     "Minimum payment",
                     "minimum_payment",
                     "0.0000001",
                     "number",
                     "0",
+                    step="any",
                 ),
                 field("Memo", "memo", "Liquidity rewards"),
                 rx.vstack(
