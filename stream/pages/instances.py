@@ -173,7 +173,7 @@ class InstancesState(AuthenticatedState):
         memo = _required(form_data.get("memo"))
         wallet_id = _required(form_data.get("wallet_id")) or self.wallet_select
         wallet_public_key = wallet_id
-        schedule_raw = _optional(form_data.get("schedule_interval_minutes"))
+        schedule_raw = _required(form_data.get("schedule_interval_minutes"))
 
         if not pool_name or not pool_id:
             self.form_error = "Pool name and pool ID are required."
@@ -221,19 +221,20 @@ class InstancesState(AuthenticatedState):
             self.form_error = "Memo must be at most 28 bytes (Stellar limit)."
             return
 
-        # Parse schedule interval (optional)
-        schedule_interval_minutes: int | None = None
-        schedule_enabled = False
-        if schedule_raw:
-            try:
-                schedule_interval_minutes = int(schedule_raw)
-                if schedule_interval_minutes < 1:
-                    self.form_error = "Schedule interval must be at least 1 minute."
-                    return
-                schedule_enabled = True
-            except ValueError:
-                self.form_error = "Schedule interval must be a whole number of minutes."
+        # Parse required schedule interval.
+        if not schedule_raw:
+            self.form_error = "Schedule interval is required."
+            return
+
+        try:
+            schedule_interval_minutes = int(schedule_raw)
+            if schedule_interval_minutes < 1:
+                self.form_error = "Schedule interval must be at least 1 minute."
                 return
+            schedule_enabled = True
+        except ValueError:
+            self.form_error = "Schedule interval must be a whole number of minutes."
+            return
 
         # Validate pool and (if issued) asset exist on Horizon
         server = Server(HORIZON_URL)
@@ -577,6 +578,7 @@ def field(
     default_value: str = "",
     disabled: bool = False,
     step: str | None = None,
+    required: bool = False,
 ) -> rx.Component:
     return rx.vstack(
         rx.text(label, weight="medium", color_scheme="gray" if disabled else None),
@@ -588,6 +590,7 @@ def field(
             width="100%",
             disabled=disabled,
             step=step,
+            required=required,
         ),
         spacing="1",
         width="100%",
@@ -748,12 +751,13 @@ def create_form() -> rx.Component:
                 ),
                 field("Base fee", "base_fee", "100", "number", "100"),
                 rx.divider(),
-                rx.text("Scheduling (optional)", weight="medium", size="2"),
+                rx.text("Scheduling", weight="medium", size="2"),
                 field(
                     "Run every (minutes)",
                     "schedule_interval_minutes",
                     "60",
                     "number",
+                    required=True,
                 ),
                 rx.button("Create instance", type="submit", width="100%"),
                 spacing="3",
